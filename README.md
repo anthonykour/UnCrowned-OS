@@ -1,15 +1,34 @@
-# UnCrowned OS
+<div align="center">
 
-**UnCrowned OS 15 Beta 1** is an unofficial **LineageOS 22.2 (Android 15)** build for the **Amazon Echo Show 8 (1st Gen, `crown`)**, built with permanent **SELinux Enforcing**, active kernel audit logging, private **release-keys** signing, and custom Echo Show 8 integrations.
+<img src="assets/uncrowned-banner.png" alt="UnCrowned OS" width="560" />
 
-> [!WARNING]
-> **Flashing custom firmware carries a risk of bricking your device.** Only install this on an unlocked Amazon Echo Show 8 (1st Gen, `crown`) with TWRP recovery installed, and always back up your existing `boot`, `system`, and `data` partitions before flashing.
+### **UnCrowned OS 15 · Beta 1**
+**Unofficial LineageOS 22.2 (Android 15) for the Amazon Echo Show 8 (1st Gen, `crown`)**  
+*Built by AnthonyKour*
+
+<p>
+  <a href="https://github.com/anthonykour/UnCrowned-OS/releases/tag/v15-beta1">
+    <img src="https://img.shields.io/badge/Release-15%20Beta%201-d4a017?style=for-the-badge" alt="Release: 15 Beta 1" />
+  </a>
+  <img src="https://img.shields.io/badge/Android-15-1f4fd8?style=for-the-badge&logo=android&logoColor=white" alt="Android 15" />
+  <img src="https://img.shields.io/badge/LineageOS-22.2-167c80?style=for-the-badge" alt="LineageOS 22.2" />
+  <img src="https://img.shields.io/badge/Device-crown-2b2d42?style=for-the-badge" alt="Device: crown" />
+  <img src="https://img.shields.io/badge/SELinux-Enforcing-1a7f37?style=for-the-badge" alt="SELinux Enforcing" />
+  <img src="https://img.shields.io/badge/Signing-release--keys-1f4fd8?style=for-the-badge" alt="release-keys" />
+</p>
+
+**[Download Beta 1 (`v15-beta1`)](https://github.com/anthonykour/UnCrowned-OS/releases/tag/v15-beta1)** · **[Install Guide](#-flash-and-enjoy-twrp-zip)** · **[What's Included](#-whats-included-in-beta-1)** · **[Checksums](#-release-assets--sha-256-checksums)**
+
+</div>
 
 ---
 
-## Current Release — UnCrowned OS 15 Beta 1
+> [!WARNING]
+> **Flashing custom firmware carries a risk of bricking your device.** Only install this on an unlocked **Amazon Echo Show 8 (1st Gen, `crown`)** with **TWRP recovery** already installed. Always back up your existing `boot`, `system`, and `data` partitions before flashing.
 
-Download the release assets from the **[Releases](https://github.com/anthonykour/UnCrowned-OS/releases)** page.
+---
+
+## Release Overview
 
 | Field | Value |
 |---|---|
@@ -23,70 +42,81 @@ Download the release assets from the **[Releases](https://github.com/anthonykour
 
 ---
 
+## Flash and Enjoy (TWRP Zip)
+
+The easiest way to install **UnCrowned OS 15 Beta 1** is the single signed flashable zip:  
+**`UnCrowned-OS-15-Beta1-crown.zip`** (`879 MB` — never overwrites TWRP recovery or `/data`, streams directly with zero `/data` temp files, and automatically verifies read-back SHA-256 for both `boot` and `system`).
+
+### Option 1: `adb sideload` (Recommended)
+1. Download **`UnCrowned-OS-15-Beta1-crown.zip`** (and optionally `SHA256SUMS`) from the **[Releases](https://github.com/anthonykour/UnCrowned-OS/releases/tag/v15-beta1)** page.
+2. Boot your Echo Show 8 into **TWRP** and tap **Advanced → ADB Sideload → Swipe to Start Sideload** (or run `adb shell 'twrp sideload'`).
+3. Flash it in one command:
+   ```bash
+   adb sideload UnCrowned-OS-15-Beta1-crown.zip
+   ```
+4. **Wipe:**
+   - **Coming from FireOS or a `test-keys` Alpha build?** Perform **Wipe → Format Data** (or `twrp wipe data`) and **Wipe Cache**.
+   - **Updating from UnCrowned OS 15 Beta 1 (`release-keys`)?** Only **Wipe Cache** (`twrp wipe cache`).
+5. Tap **Reboot System** and enjoy!
+
+### Option 2: TWRP Install UI
+1. Copy **`UnCrowned-OS-15-Beta1-crown.zip`** to USB OTG or internal storage (if space allows).
+2. In TWRP, tap **Install**, select **`UnCrowned-OS-15-Beta1-crown.zip`**, and swipe to confirm.
+3. Follow step 4 & 5 above (**Wipe Data + Cache** on first install / key change, **Cache only** on updates), then reboot.
+
+---
+
 ## What's Included in Beta 1
 
-- **Android 15 / LineageOS 22.2** tailored for `crown` (MT8163)
-- **Permanent SELinux Enforcing** with working kernel audit (`kernel/audit.c` initialized, `audit=1` on cmdline) and custom policies for Bluetooth, Camera, Audio, Graphics/GED, DRM, Thermal, Health, Power, Sensors, TrustZone/RPMB, and vendor init services
+- **Android 15 / LineageOS 22.2** tuned for Amazon Echo Show 8 (`crown`, MT8163)
+- **Permanent SELinux `Enforcing`** with active kernel audit logging (`kernel/audit.c` initialized, `audit=1` on cmdline) and custom policies for Bluetooth, Camera, Audio, Graphics/GED, DRM, Thermal, Health, Power, Sensors, TrustZone/RPMB, and vendor init services
 - **Working Hardware:** Wi-Fi, Bluetooth, Camera (via `patchelf` shim — no `LD_PRELOAD` stripped under enforcing), Audio, Display/Mali GED, Thermal HAL, Touch
-- **Custom UnCrowned Branding:** Updated `UnCrowned OS 15 Beta 1` display ID and `15 · Beta 1` About Tablet header
+- **UnCrowned Identity & Sapphire Boot Animation:** Golden crown banner, `UnCrowned OS 15 Beta 1` display ID, and `15 · Beta 1` About Tablet header
 - **Built-in Extras:**
   - **CrownWeather** & Always-On Display (AOD) customizations with brightness slider and weather integration
   - **UnCrowned Smart Controls (`CrownRoom 0.28.0`)** — merged with the Quick Settings **Lights** tile (`org.uncrowned.room/.LightsTile`), no separate shortcut APK needed
-- **Private `release-keys` Signing:** Eliminates the Lineage Trust public-key boot warning
+- **Private `release-keys` Signing:** Eliminates the Lineage Trust public-key boot warning (**0** Trust boot alerts)
 
 ---
 
 ## Release Assets & SHA-256 Checksums
 
-- `boot.img` — `8,914,944` bytes  
-  `4df8c23633b2bcf236c7d7b58c247cdbf85f9679a88d13c3a06cc45ab06a402a`
-- `system.img` (Android sparse image) — `1,778,881,080` bytes  
-  `30b795b6ae7b0b7830bb3993d5684fb681e5ff3aafefe6ffa5e9f4ea64072f2c`
-- Expanded `system.raw.img` (after `simg2img`) — `3,253,731,328` bytes  
-  `324bea93154ae08430d758dd7d4cc37b650b317db6d117fc873340ca56d94330`
-- `SHA256SUMS` — checksum manifest for `sha256sum -c SHA256SUMS`
+| File | Size | Purpose | SHA-256 |
+|---|---:|---|---|
+| **`UnCrowned-OS-15-Beta1-crown.zip`** | `921,471,526` bytes (`879 MB`) | **Recommended TWRP flashable zip** (flashes `boot` + `system`, preserves TWRP) | `a6da680a6ed2de7fe7b3ca118fdd382bf10f8f0f256ece059de757c36a099300` |
+| `boot.img` | `8,914,944` bytes | Standalone boot image (fastboot / manual) | `4df8c23633b2bcf236c7d7b58c247cdbf85f9679a88d13c3a06cc45ab06a402a` |
+| `system.img` | `1,778,881,080` bytes | Sparse Android system image (fastboot / manual) | `30b795b6ae7b0b7830bb3993d5684fb681e5ff3aafefe6ffa5e9f4ea64072f2c` |
+| `SHA256SUMS` | — | Manifest for `sha256sum -c SHA256SUMS` | — |
+
+*(Expanded raw `system.raw.img` after `simg2img`: `3,253,731,328` bytes, SHA-256 `324bea93154ae08430d758dd7d4cc37b650b317db6d117fc873340ca56d94330`.)*
 
 ---
 
-## Installation Instructions (TWRP Stream-Flash)
+<details>
+<summary><strong>Advanced: Manual `boot.img` / `system.img` Install (Fastboot or TWRP Stream-Flash)</strong></summary>
 
-Because the Echo Show 8 has limited internal storage, streaming the images directly from your PC to the block devices in TWRP avoids writing large temporary copies to `/data`.
-
-### 1. Verify downloads
+### Verify downloads
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-### 2. Convert sparse `system.img` to raw ext4
-Requires `simg2img` (part of `android-tools` / `android-sdk-libsparse-utils`):
+### Convert sparse `system.img` to raw ext4
+Requires `simg2img` (from `android-tools` / `android-sdk-libsparse-utils`):
 ```bash
 simg2img system.img system.raw.img
 sha256sum system.raw.img
 # Expect: 324bea93154ae08430d758dd7d4cc37b650b317db6d117fc873340ca56d94330
 ```
 
-### 3. Boot into TWRP recovery
+### Stream-flash in TWRP
 ```bash
 adb reboot recovery
 adb wait-for-recovery
-```
-
-### 4. Back up (recommended) and unmount `/system`
-```bash
 adb shell 'umount /system /system_root 2>/dev/null || true'
-```
 
-### 5. Stream-flash `boot.img` and `system.raw.img`
-```bash
-# Flash boot image
 cat boot.img | adb shell -T 'cat > /dev/block/platform/soc/11230000.mmc/by-name/boot && sync'
-
-# Flash system image directly to system partition
 cat system.raw.img | adb shell -T 'cat > /dev/block/platform/soc/11230000.mmc/by-name/system && sync && blockdev --flushbufs /dev/block/platform/soc/11230000.mmc/by-name/system'
-```
 
-### 6. Verify read-back SHA-256
-```bash
 adb shell 'head -c 8914944 /dev/block/platform/soc/11230000.mmc/by-name/boot | sha256sum'
 # Expect: 4df8c23633b2bcf236c7d7b58c247cdbf85f9679a88d13c3a06cc45ab06a402a
 
@@ -94,24 +124,14 @@ adb shell 'sha256sum /dev/block/platform/soc/11230000.mmc/by-name/system'
 # Expect: 324bea93154ae08430d758dd7d4cc37b650b317db6d117fc873340ca56d94330
 ```
 
-### 7. Wipe data (first install / switching signing keys)
-> [!IMPORTANT]
-> If you are coming from FireOS, a `test-keys` Alpha build, or any other ROM signed with different keys, you **must** wipe `/data` and `/cache` (preserving `/data/media` if desired).
-```bash
-adb shell 'twrp wipe data'
-adb shell 'twrp wipe cache'
-```
-If updating from an earlier `UnCrowned OS 15 Beta 1` release signed with the same keys, only wipe `/cache` (`twrp wipe cache`).
+Then wipe data/cache as needed and run `adb reboot`.
 
-### 8. Reboot
-```bash
-adb reboot
-```
+</details>
 
 ---
 
 ## Credits & Disclaimer
 
 - Built on **LineageOS 22.2** and the **`amazon-oss`** MT8163 / `crown` base trees.
-- UnCrowned OS is an independent hobby/community project and is not affiliated with Amazon, Google, or the LineageOS Project.
+- **UnCrowned OS** is an independent hobby/community project and is not affiliated with Amazon, Google, or the LineageOS Project.
 - Private ROM signing keys are intentionally **not** published in this repository.
