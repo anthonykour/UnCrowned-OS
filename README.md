@@ -130,6 +130,16 @@ Then wipe data/cache as needed and run `adb reboot`.
 
 ---
 
+## Source Code & GPLv2 Compliance
+
+The kernel sources matching **UnCrowned OS 15 Beta 1** (`v15-beta1`) are published on the `uncrowned-15-beta1` branch of each fork below:
+
+- **MT8163 4.9 Kernel (`kernel/amazon/mt8163-4.9`):** [`anthonykour/android_kernel_amazon_mt8163`](https://github.com/anthonykour/android_kernel_amazon_mt8163/tree/uncrowned-15-beta1) — commit [`39dd2d30c3`](https://github.com/anthonykour/android_kernel_amazon_mt8163/commit/39dd2d30c3610f31768106bb08baea04449d5cdb) (based on `amazon-oss` [`dc63af17`](https://github.com/amazon-oss/android_kernel_amazon_mt8163/commit/dc63af1741072236efb511499f1f0b9dd281d694))
+- **MT76x8 Wi-Fi Module (`kernel/amazon/mt76x8-wifi`):** [`anthonykour/android_kernel_amazon_mt76x8-wifi`](https://github.com/anthonykour/android_kernel_amazon_mt76x8-wifi/tree/uncrowned-15-beta1) — commit [`d770443cfc`](https://github.com/anthonykour/android_kernel_amazon_mt76x8-wifi/commit/d770443cfcade7e66c3b1f08e0cb3e4282d5a222) (based on `amazon-oss` [`de14610b`](https://github.com/amazon-oss/android_kernel_amazon_mt76x8-wifi/commit/de14610bf1d0c31c6e8d8585819b0014e500d0dc))
+- **MT76x8 Bluetooth Module (`kernel/amazon/mt76x8-bt`):** [`anthonykour/android_kernel_amazon_mt76x8-bt`](https://github.com/anthonykour/android_kernel_amazon_mt76x8-bt/tree/uncrowned-15-beta1) — commit [`12a3b80ec0`](https://github.com/anthonykour/android_kernel_amazon_mt76x8-bt/commit/12a3b80ec08b3827f979058e953f2e7846de03e3) (based on `amazon-oss` [`bd0ada1c`](https://github.com/amazon-oss/android_kernel_amazon_mt76x8-bt/commit/bd0ada1c07fcd58ee34c6f84b1c45bf3bf4fbe34))
+
+---
+
 ## Credits & Disclaimer
 
 - Built on **LineageOS 22.2** and the **`amazon-oss`** MT8163 / `crown` base trees.
