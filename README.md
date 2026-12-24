@@ -25,6 +25,8 @@
 
 > [!WARNING]
 > **Flashing custom firmware carries a risk of bricking your device.** Only install this on an unlocked **Amazon Echo Show 8 (1st Gen, `crown`)** with **TWRP recovery** already installed. Always back up your existing `boot`, `system`, and `data` partitions before flashing.
+>
+> Coming from stock FireOS? Unlock your bootloader and install TWRP first using [Rortiz2's guide on XDA Forums](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/).
 
 ---
 
@@ -33,6 +35,7 @@
 | Field | Value |
 |---|---|
 | **Display ID** | `UnCrowned OS 15 Beta 1` |
+| **Release Date** | `2026-12-23` (10:30 PM EST / `2026-12-24 03:30 UTC`) |
 | **LineageOS Version** | `22.2-20261224-UNOFFICIAL-Beta1-crown` |
 | **Android Version** | Android 15 (`BP1A.250505.005`) |
 | **Build Tags / Signing** | `release-keys` (private 9-key RSA set) |

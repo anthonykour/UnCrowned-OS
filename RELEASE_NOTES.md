@@ -1,6 +1,6 @@
 # UnCrowned OS 15 Beta 1
 
-**Release date:** 2026-12-23  
+**Release date:** 2026-12-23 (10:30 PM EST / 2026-12-24 03:30 UTC)  
 **Target device:** Amazon Echo Show 8 (1st Gen, `crown`)  
 **Base:** LineageOS 22.2 / Android 15 (`BP1A.250505.005`)  
 **Build ID:** `22.2-20261224-UNOFFICIAL-Beta1-crown`  
@@ -36,4 +36,4 @@ adb sideload UnCrowned-OS-15-Beta1-crown.zip
 
 ## Known Notes
 - Storage encryption is marked `unsupported` (`ro.crypto.state=unsupported`), which is recommended for a stationary Echo Show 8.
-- Users coming from stock FireOS need an unlocked bootloader and TWRP recovery installed first.
+- Users coming from stock FireOS need an unlocked bootloader and TWRP recovery installed first — see [Rortiz2's guide on XDA Forums](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687/).
