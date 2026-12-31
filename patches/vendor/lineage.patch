@@ -1,0 +1,53 @@
+diff --git a/build/tasks/kernel.mk b/build/tasks/kernel.mk
+index 3f67902..ed032bd 100644
+--- a/build/tasks/kernel.mk
++++ b/build/tasks/kernel.mk
+@@ -408,13 +408,13 @@ define build-image-kernel-modules-lineage
+         exit 1; \
+     fi; \
+     if [ -n "$(7)" ]; then \
+-        echo lib/modules$(6)/modules.alias >> "$(7)"; \
+-        echo lib/modules$(6)/modules.dep >> "$(7)"; \
+-        if [ ! -z "$(5)" ]; then echo lib/modules$(6)/modules.load >> "$(7)"; fi; \
+-        echo lib/modules$(6)/modules.softdep >> "$(7)"; \
++        echo $(if $(filter $(TARGET_OUT)/vendor,$(2)),vendor/)lib/modules$(6)/modules.alias >> "$(7)"; \
++        echo $(if $(filter $(TARGET_OUT)/vendor,$(2)),vendor/)lib/modules$(6)/modules.dep >> "$(7)"; \
++        if [ ! -z "$(5)" ]; then echo $(if $(filter $(TARGET_OUT)/vendor,$(2)),vendor/)lib/modules$(6)/modules.load >> "$(7)"; fi; \
++        echo $(if $(filter $(TARGET_OUT)/vendor,$(2)),vendor/)lib/modules$(6)/modules.softdep >> "$(7)"; \
+         for MODULE in $(1); do \
+             BASENAME=$$(basename $$MODULE); \
+-            echo lib/modules$(6)/"$$BASENAME" >> "$(7)"; \
++            echo $(if $(filter $(TARGET_OUT)/vendor,$(2)),vendor/)lib/modules$(6)/"$$BASENAME" >> "$(7)"; \
+         done; \
+         sort -u "$(7)" -o "$(7)"; \
+     fi;
+diff --git a/config/common.mk b/config/common.mk
+index 5265427..da87146 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -141,10 +141,10 @@ endif
+ 
+ PRODUCT_PACKAGES += \
+     LineageSettingsProvider \
+-    Updater
++    $(if $(filter lineage_crown,$(TARGET_PRODUCT)),,Updater)
+ 
+ PRODUCT_COPY_FILES += \
+-    vendor/lineage/prebuilt/common/etc/init/init.lineage-updater.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.lineage-updater.rc
++    $(if $(filter lineage_crown,$(TARGET_PRODUCT)),,vendor/lineage/prebuilt/common/etc/init/init.lineage-updater.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.lineage-updater.rc)
+ 
+ # Config
+ PRODUCT_PACKAGES += \
+diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
+index 22b1acf..b0726c0 100644
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -13,7 +13,7 @@ PRODUCT_PACKAGES += \
+     Etar \
+     Profiles \
+     Recorder \
+-    Seedvault \
++    $(if $(filter lineage_crown,$(TARGET_PRODUCT)),,Seedvault) \
+     Twelve
+ 
+ ifneq ($(PRODUCT_NO_CAMERA),true)

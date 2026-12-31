@@ -1,0 +1,12 @@
+cc_binary {
+    name: "android.hardware.thermal-service.crown",
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["main.cpp"],
+    cpp_std: "c++17",
+    stl: "c++_static",
+    static_libs: ["android.hardware.thermal-V3-ndk"],
+    shared_libs: ["libbinder_ndk", "liblog"],
+    init_rc: ["crown-thermal.rc"],
+    vintf_fragments: ["crown-thermal.xml"],
+}

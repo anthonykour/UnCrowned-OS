@@ -1,0 +1,5 @@
+<resources>
+    <string name="uncrowned_name" translatable="false">UnCrowned OS</string>
+    <string name="uncrowned_release" translatable="false">15  &#183;  Beta 2</string>
+    <string name="uncrowned_credit" translatable="false">Built by AnthonyKour</string>
+</resources>

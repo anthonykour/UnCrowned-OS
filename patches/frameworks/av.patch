@@ -1,0 +1,96 @@
+diff --git a/media/libaudioclient/AudioSystem.cpp b/media/libaudioclient/AudioSystem.cpp
+index 1430913..7ff12a4 100644
+--- a/media/libaudioclient/AudioSystem.cpp
++++ b/media/libaudioclient/AudioSystem.cpp
+@@ -1175,6 +1175,20 @@ status_t AudioSystem::setDeviceConnectionState(audio_policy_dev_state_t state,
+                             legacy2aidl_audio_format_t_AudioFormatDescription(encodedFormat))));
+ }
+ 
++
++#if defined(__arm__)
++// CrownOS: Legacy Amazon audio HAL ABI compatibility.
++extern "C" __attribute__((visibility("default"), used))
++audio_policy_dev_state_t crownLegacyDeviceState(unsigned int, const char*)
++    __asm__("_ZN7android11AudioSystem24getDeviceConnectionStateEjPKc");
++
++extern "C" audio_policy_dev_state_t crownLegacyDeviceState(
++        unsigned int device, const char* address) {
++    return AudioSystem::getDeviceConnectionState(
++            static_cast<audio_devices_t>(device), address);
++}
++#endif
++
+ audio_policy_dev_state_t AudioSystem::getDeviceConnectionState(audio_devices_t device,
+                                                                const char* device_address) {
+     const sp<IAudioPolicyService> aps = get_audio_policy_service();
+diff --git a/services/camera/libcameraservice/common/CameraProviderManager.cpp b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+index a8d7480..06c2be4 100644
+--- a/services/camera/libcameraservice/common/CameraProviderManager.cpp
++++ b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+@@ -14,6 +14,7 @@
+  * limitations under the License.
+  */
+ 
++#include <android-base/properties.h>
+ #include "system/camera_metadata.h"
+ #include "system/graphics-base-v1.0.h"
+ #include "system/graphics-base-v1.1.h"
+@@ -1001,6 +1002,11 @@ status_t CameraProviderManager::dump(int fd, const Vector<String16>& args) {
+ void CameraProviderManager::ProviderInfo::initializeProviderInfoCommon(
+         const std::vector<std::string> &devices) {
+     for (auto& device : devices) {
++        if (device == "device@3.2/internal/1" &&
++                ::android::base::GetProperty("ro.product.device", "") == "crown") {
++            ALOGI("Crown11 skip duplicate camera ID 1");
++            continue;
++        }
+         std::string id;
+         status_t res = addDevice(device, CameraDeviceStatus::PRESENT, &id);
+         if (res != OK) {
+@@ -2891,6 +2897,11 @@ void CameraProviderManager::ProviderInfo::cameraDeviceStatusChangeInternal(
+ status_t CameraProviderManager::ProviderInfo::cameraDeviceStatusChangeLocked(
+         std::string* id, const std::string& cameraDeviceName,
+         CameraDeviceStatus newStatus) {
++    if (cameraDeviceName == "device@3.2/internal/1" &&
++            ::android::base::GetProperty("ro.product.device", "") == "crown") {
++        ALOGI("Crown11 ignore duplicate camera status");
++        return BAD_VALUE;
++    }
+     bool known = false;
+     std::string cameraId;
+     for (auto& deviceInfo : mDevices) {
+diff --git a/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp b/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
+index 27ae766..6623169 100644
+--- a/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
++++ b/services/camera/libcameraservice/common/hidl/HidlProviderInfo.cpp
+@@ -13,6 +13,7 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++#include <android-base/properties.h>
+ #include "HidlProviderInfo.h"
+ #include "common/HalConversionsTemplated.h"
+ #include "common/CameraProviderInfoTemplated.h"
+@@ -596,6 +597,22 @@ HidlProviderInfo::HidlDeviceInfo3::HidlDeviceInfo3(
+         return;
+     }
+ 
++    if (name == "device@3.2/internal/0" && id == "0" &&
++            ::android::base::GetProperty("ro.product.device", "") == "crown") {
++        const uint8_t crownFacing = ANDROID_LENS_FACING_FRONT;
++        const int32_t crownOrientation = 0;
++        auto crownMetadata = mCameraCharacteristics;
++        if (crownMetadata.update(ANDROID_LENS_FACING, &crownFacing, 1) == OK &&
++                crownMetadata.update(ANDROID_SENSOR_ORIENTATION, &crownOrientation, 1) == OK &&
++                (!crownMetadata.exists(ANDROID_INFO_DEVICE_STATE_ORIENTATIONS) ||
++                 crownMetadata.erase(ANDROID_INFO_DEVICE_STATE_ORIENTATIONS) == OK)) {
++            mCameraCharacteristics = crownMetadata;
++            ALOGI("Crown11 front orientation 0 applied");
++        } else {
++            ALOGE("Crown11 metadata update failed");
++        }
++    }
++
+     if (mCameraCharacteristics.exists(ANDROID_INFO_DEVICE_STATE_ORIENTATIONS)) {
+         const auto &stateMap = mCameraCharacteristics.find(ANDROID_INFO_DEVICE_STATE_ORIENTATIONS);
+         if ((stateMap.count > 0) && ((stateMap.count % 2) == 0)) {

@@ -1,0 +1,48 @@
+cc_library_static {
+    name: "libwifi-hal-mt76xx",
+    vendor: true,
+
+    srcs: [
+        "wifi_hal.cpp",
+        "rtt.cpp",
+        "common.cpp",
+        "cpp_bindings.cpp",
+        "gscan.cpp",
+        "link_layer_stats.cpp",
+        "wifi_logger.cpp",
+        "wifi_offload.cpp",
+    ],
+
+    include_dirs: [
+        "hardware/interfaces/wifi/legacy_headers/include/hardware_legacy",
+        "external/wpa_supplicant_8/src/drivers",
+    ],
+
+    header_libs: [
+        "wifi_legacy_headers",
+    ],
+
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libnl",
+        "libutils",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Wno-format",
+        "-Wno-reorder",
+        "-Wno-unused-function",
+        "-Wno-unused-parameter",
+        "-Wno-unused-private-field",
+        "-Wno-unused-variable",
+    ],
+}
+
+cc_defaults {
+    name: "libwifi-hal-mediatek",
+    whole_static_libs: [
+        "libwifi-hal-mt76xx",
+    ],
+}

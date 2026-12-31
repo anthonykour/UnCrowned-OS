@@ -1,0 +1,19 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+    <LinearLayout android:orientation="vertical" android:gravity="center_horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/uncrowned_panel"
+        android:paddingHorizontal="16dp" android:paddingVertical="14dp">
+        <ImageView android:layout_width="match_parent" android:layout_height="96dp"
+            android:scaleType="fitCenter" android:src="@drawable/uncrowned_inscription"
+            android:contentDescription="@string/uncrowned_name"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="@string/uncrowned_release"
+            android:textColor="#EAC882" android:letterSpacing="0.08"
+            android:gravity="center" android:textSize="14sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:text="@string/uncrowned_credit"
+            android:textColor="#AFCDF5" android:gravity="center" android:textSize="13sp"/>
+    </LinearLayout>
+</FrameLayout>

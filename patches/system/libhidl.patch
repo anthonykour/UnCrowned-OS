@@ -1,0 +1,49 @@
+diff --git a/transport/HidlBinderSupport.cpp b/transport/HidlBinderSupport.cpp
+index 8b36f1f..3bc9213 100644
+--- a/transport/HidlBinderSupport.cpp
++++ b/transport/HidlBinderSupport.cpp
+@@ -254,6 +254,12 @@ sp<IBinder> getOrCreateCachedBinder(::android::hidl::base::V1_0::IBase* ifacePtr
+ 
+     if (sBnObj == nullptr) {
+         auto func = details::getBnConstructorMap().get(descriptor, nullptr);
++#if defined(__ANDROID__) && defined(__arm__)
++        // Preserve the current lookup first. Older vendor interfaces use the global map.
++        if (!func) {
++            func = details::gBnConstructorMap->get(descriptor, nullptr);
++        }
++#endif
+         LOG_ALWAYS_FATAL_IF(func == nullptr, "%s getBnConstructorMap returned null for %s",
+                             __func__, descriptor.c_str());
+ 
+diff --git a/transport/InternalStatic.h b/transport/InternalStatic.h
+index a0d1c2d..517843e 100644
+--- a/transport/InternalStatic.h
++++ b/transport/InternalStatic.h
+@@ -27,6 +27,11 @@ namespace android {
+ namespace hardware {
+ namespace details {
+ 
++#if defined(__ANDROID__) && defined(__arm__)
++// Legacy 32-bit Crown HALs register Binder constructors through this data symbol.
++extern __attribute__((visibility("default"))) DoNotDestruct<BnConstructorMap> gBnConstructorMap;
++#endif
++
+ // TODO(b/69122224): remove this once no prebuilts reference it
+ extern DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, SchedPrio>>
+         gServicePrioMap;
+diff --git a/transport/Static.cpp b/transport/Static.cpp
+index fe7c0f0..e93c6cd 100644
+--- a/transport/Static.cpp
++++ b/transport/Static.cpp
+@@ -31,6 +31,11 @@ DoNotDestruct<ConcurrentMap<const ::android::hidl::base::V1_0::IBase*,
+                             wp<::android::hardware::BHwBinder>>>
+         gBnMap{};
+ 
++#if defined(__ANDROID__) && defined(__arm__)
++static_assert(sizeof(DoNotDestruct<BnConstructorMap>) == 16, "Crown HIDL ABI size mismatch");
++DoNotDestruct<BnConstructorMap> gBnConstructorMap{};
++#endif
++
+ // TODO(b/122472540): replace with single, hidden map
+ DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, SchedPrio>> gServicePrioMap{};
+ DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, bool>> gServiceSidMap{};

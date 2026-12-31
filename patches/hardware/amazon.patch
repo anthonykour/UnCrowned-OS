@@ -1,0 +1,201 @@
+diff --git a/EchoParts/Android.bp b/EchoParts/Android.bp
+index 2136f13..86b0ec5 100644
+--- a/EchoParts/Android.bp
++++ b/EchoParts/Android.bp
+@@ -14,6 +14,9 @@ android_app {
+ 
+ prebuilt_etc {
+     name: "init.echoparts.rc",
+-    src: "init.echoparts.rc",
++    src: select(soong_config_variable("crownos", "echoparts_shutter"), {
++        "crown": "init.echoparts.crown.rc",
++        default: "init.echoparts.rc",
++    }),
+     sub_dir: "init",
+ }
+diff --git a/EchoParts/src/org/lineageos/echoparts/BluetoothAudio.java b/EchoParts/src/org/lineageos/echoparts/BluetoothAudio.java
+index 6544137..1f3ab48 100644
+--- a/EchoParts/src/org/lineageos/echoparts/BluetoothAudio.java
++++ b/EchoParts/src/org/lineageos/echoparts/BluetoothAudio.java
+@@ -22,8 +22,10 @@ public final class BluetoothAudio {
+ 
+     private static final long SINK_PROFILES =
+             (1 << BluetoothProfile.A2DP_SINK) | (1 << BluetoothProfile.AVRCP_CONTROLLER);
++    private static final int AVRCP_TARGET_PROFILE = 13;
++
+     private static final long SOURCE_PROFILES =
+-            (1 << BluetoothProfile.A2DP) | (1 << BluetoothProfile.AVRCP);
++            (1 << BluetoothProfile.A2DP) | (1 << AVRCP_TARGET_PROFILE);
+ 
+     private static final int COD_LOUDSPEAKER = 0x200414;
+     private static final int COD_TABLET = 0x20011c;
+diff --git a/amazon_init/amazon_init.rc b/amazon_init/amazon_init.rc
+index fecf4ab..73d1750 100644
+--- a/amazon_init/amazon_init.rc
++++ b/amazon_init/amazon_init.rc
+@@ -1,8 +1,8 @@
+ on fs
+-    exec - root root -- /vendor/bin/amazon_init --links
++    exec u:r:crown_amazon_init:s0 root root -- /vendor/bin/amazon_init --links
+ 
+ service vendor.amazon_init /vendor/bin/amazon_init
+     class main
+     user root
+-    group system
++    group system bluetooth
+     oneshot
+diff --git a/amazon_init/idme.cpp b/amazon_init/idme.cpp
+index 0f6b1a8..b19e9f5 100644
+--- a/amazon_init/idme.cpp
++++ b/amazon_init/idme.cpp
+@@ -80,7 +80,7 @@ void SetupBtMac() {
+         return;
+     }
+ 
+-    SetProperty("sys.conn_macs.ready", "1");
++    SetProperty("vendor.conn_macs.ready", "1");
+ }
+ 
+ void SetupWifiMac() {
+diff --git a/audio/hal/legacy/audio_hw.cpp b/audio/hal/legacy/audio_hw.cpp
+index 7b53396..47c8256 100644
+--- a/audio/hal/legacy/audio_hw.cpp
++++ b/audio/hal/legacy/audio_hw.cpp
+@@ -74,12 +74,12 @@ static void from_amazon_config(const struct amazon_audio_config* amazon_config,
+ 
+ static audio_devices_t remap_output_devices(const amazon_wrapper_audio_device* ctx,
+                                             audio_devices_t devices) {
+-    const audio_devices_t wired = AUDIO_DEVICE_OUT_WIRED_HEADSET | AUDIO_DEVICE_OUT_WIRED_HEADPHONE;
++    const audio_devices_t wired = static_cast<audio_devices_t>(AUDIO_DEVICE_OUT_WIRED_HEADSET | AUDIO_DEVICE_OUT_WIRED_HEADPHONE);
+ 
+     if (!ctx->headphone_as_speaker || !(devices & wired))
+         return devices;
+ 
+-    return (devices & ~wired) | AUDIO_DEVICE_OUT_SPEAKER;
++    return static_cast<audio_devices_t>((devices & ~wired) | AUDIO_DEVICE_OUT_SPEAKER);
+ }
+ 
+ static int adev_open_output_stream(struct audio_hw_device* dev, audio_io_handle_t handle,
+diff --git a/audio/hal/legacy/audio_stream.cpp b/audio/hal/legacy/audio_stream.cpp
+index d33e9d6..47518f8 100644
+--- a/audio/hal/legacy/audio_stream.cpp
++++ b/audio/hal/legacy/audio_stream.cpp
+@@ -64,7 +64,7 @@ static audio_channel_mask_t stream_in_ext_get_channels(const struct audio_stream
+     const struct audio_stream* common = &stream_in_ext->legacy_stream->common;
+ 
+     if (common->get_channels == NULL)
+-        return -ENOSYS;
++        return AUDIO_CHANNEL_INVALID;
+ 
+     return common->get_channels(common);
+ }
+diff --git a/libshims/Android.bp b/libshims/Android.bp
+index 02895e4..9ae4d6f 100644
+--- a/libshims/Android.bp
++++ b/libshims/Android.bp
+@@ -1,11 +1,11 @@
+ cc_library_shared {
+-    name: "libbase_shim",
++    name: "amazon_legacy_libbase_shim",
+     srcs: ["libbase/strings.cpp"],
+     vendor: true,
+ }
+ 
+ cc_library_shared {
+-    name: "libbinder_shim",
++    name: "amazon_legacy_libbinder_shim",
+     srcs: [
+         "libbinder/IInterface.cpp",
+         "libbinder/MemoryHeapBase.cpp",
+@@ -19,14 +19,14 @@ cc_library_shared {
+ }
+ 
+ cc_library_shared {
+-    name: "libcutils_shim",
++    name: "amazon_legacy_libcutils_shim",
+     srcs: ["libcutils/atomic.cpp"],
+     shared_libs: ["libcutils"],
+     vendor: true,
+ }
+ 
+ cc_library_shared {
+-    name: "libcrypto_shim",
++    name: "amazon_legacy_libcrypto_shim",
+     srcs: [
+         "libcrypto/cipher.cpp",
+         "libcrypto/mem.cpp",
+@@ -37,7 +37,7 @@ cc_library_shared {
+ }
+ 
+ cc_library_shared {
+-    name: "libgui_shim",
++    name: "amazon_legacy_libgui_shim",
+     srcs: [
+         "libgui/BufferQueue.cpp",
+         "libgui/Fence.cpp",
+@@ -66,7 +66,7 @@ cc_library_shared {
+ }
+ 
+ cc_library {
+-    name: "libmemset_shim",
++    name: "amazon_legacy_libmemset_shim",
+     vendor: true,
+     target: {
+         android_arm: {
+@@ -128,7 +128,7 @@ cc_library_shared {
+ }
+ 
+ cc_library_shared {
+-    name: "libui_shim",
++    name: "amazon_legacy_libui_shim",
+     srcs: [
+         "libui/GraphicBuffer.cpp",
+         "libui/GraphicBufferMapper.cpp",
+@@ -138,7 +138,7 @@ cc_library_shared {
+ }
+ 
+ cc_library_shared {
+-    name: "libutils_shim",
++    name: "amazon_legacy_libutils_shim",
+     srcs: ["libutils/Threads.cpp"],
+     shared_libs: ["libutils"],
+ }
+diff --git a/lights/Android.bp b/lights/Android.bp
+index 753431b..19598d3 100644
+--- a/lights/Android.bp
++++ b/lights/Android.bp
+@@ -26,7 +26,7 @@ cc_binary {
+         "libbase",
+         "libhardware",
+         "libbinder_ndk",
+-        "android.hardware.light-ndk_platform",
++        "android.hardware.light-V1-ndk",
+     ],
+     vendor: true,
+ }
+diff --git a/power/Android.bp b/power/Android.bp
+index 1b72b8b..e1f5e55 100644
+--- a/power/Android.bp
++++ b/power/Android.bp
+@@ -21,7 +21,7 @@ cc_binary {
+     shared_libs: [
+         "libbase",
+         "libbinder_ndk",
+-        "android.hardware.power-ndk_platform",
++        "android.hardware.power-V1-ndk",
+     ],
+     srcs: [
+         "main.cpp",
+diff --git a/vndk/Android.mk b/vndk/Android.mk
+index b27db7d..fba25c3 100644
+--- a/vndk/Android.mk
++++ b/vndk/Android.mk
+@@ -49,7 +49,7 @@ include $(BUILD_PREBUILT)
+ 
+ 
+ include $(CLEAR_VARS)
+-LOCAL_MODULE := libprotobuf-cpp-lite-v29
++LOCAL_MODULE := amazon_legacy_libprotobuf-cpp-lite-v29
+ LOCAL_MULTILIB := both
+ LOCAL_SRC_FILES_arm := v29/$(VNDK_ARM_DIR)/shared/vndk-core/libprotobuf-cpp-lite.so
+ LOCAL_SRC_FILES_arm64 := v29/arm64/arch-arm64-armv8-a/shared/vndk-core/libprotobuf-cpp-lite.so

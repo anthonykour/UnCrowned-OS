@@ -1,0 +1,13 @@
+diff --git a/service/java/com/android/server/wifi/DeviceConfigFacade.java b/service/java/com/android/server/wifi/DeviceConfigFacade.java
+index 3b777b6..9f1e5ff 100644
+--- a/service/java/com/android/server/wifi/DeviceConfigFacade.java
++++ b/service/java/com/android/server/wifi/DeviceConfigFacade.java
+@@ -430,7 +430,7 @@ public class DeviceConfigFacade {
+         mAdjustPollRssiIntervalEnabled =
+                 DeviceConfig.getBoolean(NAMESPACE, "adjust_poll_rssi_interval_enabled", false);
+         mSoftwarePnoEnabled = DeviceConfig.getBoolean(NAMESPACE,
+-                "software_pno_enabled", false);
++                "software_pno_enabled", "crown".equals(android.os.Build.DEVICE));
+         mIncludePasspointSsidsInPnoScans = DeviceConfig.getBoolean(NAMESPACE,
+                 "include_passpoint_ssids_in_pno_scans", true);
+         mHandleRssiOrganicKernelFailuresEnabled = DeviceConfig.getBoolean(NAMESPACE,

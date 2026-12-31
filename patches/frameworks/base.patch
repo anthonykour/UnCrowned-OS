@@ -1,0 +1,300 @@
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index 8825cce73..c6f69e90c 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -1156,5 +1156,12 @@
+             android:exported="false"
+             />
+ 
++        <activity android:name="com.android.systemui.controls.management.CrownManageDevicesActivity"
++            android:exported="true"
++            android:permission="android.permission.WRITE_SECURE_SETTINGS"
++            android:directBootAware="false"
++            android:excludeFromRecents="true"
++            android:theme="@android:style/Theme.Material.NoActionBar"
++            android:label="Device Controls" />
+     </application>
+ </manifest>
+diff --git a/packages/SystemUI/src/com/android/systemui/doze/DozeUi.java b/packages/SystemUI/src/com/android/systemui/doze/DozeUi.java
+index 9def81a89..432b7d788 100644
+--- a/packages/SystemUI/src/com/android/systemui/doze/DozeUi.java
++++ b/packages/SystemUI/src/com/android/systemui/doze/DozeUi.java
+@@ -125,6 +125,10 @@ public class DozeUi implements DozeMachine.Part {
+ 
+     @Override
+     public void transitionTo(DozeMachine.State oldState, DozeMachine.State newState) {
++        if ("crown".equals(android.os.Build.DEVICE)) {
++            CrownAmbientView.transition(newState == DozeMachine.State.DOZE_AOD
++                    || newState == DozeMachine.State.DOZE_AOD_DOCKED);
++        }
+         switch (newState) {
+             case DOZE_AOD:
+             case DOZE_AOD_DOCKED:
+@@ -222,6 +226,9 @@ public class DozeUi implements DozeMachine.Part {
+ 
+     @AnyThread
+     private void onTimeTick() {
++        if ("crown".equals(android.os.Build.DEVICE)) {
++            mHandler.post(CrownAmbientView::tick);
++        }
+         verifyLastTimeTick();
+ 
+         if (dozeuiSchedulingAlarmsBackgroundExecution()) {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/DeviceControlsTile.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/DeviceControlsTile.kt
+index 7213f7a60..431b12644 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/DeviceControlsTile.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/DeviceControlsTile.kt
+@@ -99,11 +99,20 @@ constructor(
+     override fun newTileState(): QSTile.State {
+         return QSTile.State().also {
+             it.state = Tile.STATE_UNAVAILABLE // Start unavailable matching `hasControlsApps`
+-            it.handlesLongClick = false
++            it.handlesLongClick = android.os.Build.DEVICE == "crown"
+         }
+     }
+ 
+     override fun handleClick(expandable: Expandable?) {
++        if (android.os.Build.DEVICE == "crown") {
++            val panel = Intent("org.uncrowned.room.OPEN")
++                .setClassName(mContext, "com.android.systemui.controls.management.CrownManageDevicesActivity")
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
++            mUiHandler.post {
++                mActivityStarter.postStartActivityDismissingKeyguard(panel, 0)
++            }
++            return
++        }
+         if (state.state == Tile.STATE_UNAVAILABLE) {
+             return
+         }
+@@ -172,10 +181,14 @@ constructor(
+     }
+ 
+     override fun getLongClickIntent(): Intent? {
+-        return null
++        if (android.os.Build.DEVICE != "crown") return null
++        return Intent().setClassName(mContext, "com.android.systemui.controls.management.CrownManageDevicesActivity")
++            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+     }
+ 
+-    override fun handleLongClick(expandable: Expandable?) {}
++    override fun handleLongClick(expandable: Expandable?) {
++        if (android.os.Build.DEVICE == "crown") super.handleLongClick(expandable)
++    }
+ 
+     override fun getTileLabel(): CharSequence {
+         return mContext.getText(controlsComponent.getTileTitleId())
+diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
+index d08aebf80..289c1a3ca 100644
+--- a/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationShadeWindowViewController.java
+@@ -231,6 +231,10 @@ public class NotificationShadeWindowViewController implements Dumpable {
+ 
+         // This view is not part of the newly inflated expanded status bar.
+         mBrightnessMirror = mView.findViewById(R.id.brightness_mirror_container);
++        if ("crown".equals(android.os.Build.DEVICE)) {
++            com.android.systemui.doze.CrownAmbientView.install(
++                    mView, mView.findViewById(R.id.scrim_in_front));
++        }
+         mDisableSubpixelTextTransitionListener = new DisableSubpixelTextTransitionListener(mView);
+         bindBouncer(bouncerViewBinder);
+ 
+diff --git a/services/core/java/com/android/server/display/AutomaticBrightnessController.java b/services/core/java/com/android/server/display/AutomaticBrightnessController.java
+index b4c27138f..1c7db6e23 100644
+--- a/services/core/java/com/android/server/display/AutomaticBrightnessController.java
++++ b/services/core/java/com/android/server/display/AutomaticBrightnessController.java
+@@ -432,6 +432,23 @@ public class AutomaticBrightnessController {
+             return PowerManager.BRIGHTNESS_INVALID_FLOAT;
+         }
+         if (shouldApplyDozeScaleFactor()) {
++            if ("crown".equals(android.os.Build.DEVICE) && mDisplayPolicy == POLICY_DOZE
++                    && !mUseNormalBrightnessForDoze && Float.isFinite(mScreenAutoBrightness)
++                    && mScreenAutoBrightness >= 0f) {
++                try {
++                    final int pref = android.provider.Settings.Secure.getInt(
++                            mContext.getContentResolver(), "uncrowned_aod_brightness", (4 << 16) | 17);
++                    if ((pref & (1 << 24)) != 0) {
++                        return Math.max(1, (pref >>> 16) & 255) / 255f;
++                    }
++                    final int scale = Math.max(5, Math.min(100, pref & 255));
++                    final float floor = Math.min(32, (pref >>> 8) & 255) / 255f;
++                    return Math.max(floor, mScreenAutoBrightness
++                            * (scale == 17 ? mDozeScaleFactor : scale / 100f));
++                } catch (RuntimeException unavailable) {
++                    // SettingsProvider may still be starting. Use the original Crown curve.
++                }
++            }
+             return mScreenAutoBrightness * mDozeScaleFactor;
+         }
+         return mScreenAutoBrightness;
+@@ -1298,6 +1315,11 @@ public class AutomaticBrightnessController {
+ 
+     private boolean shouldApplyDozeScaleFactor() {
+         // We don't apply the doze scale factor if we have a designated brightness curve for doze.
++        // Crown's LCD stays ON during AOD. Use the existing scale only for doze policy.
++        if ("crown".equals(android.os.Build.DEVICE) && mDisplayState == Display.STATE_ON
++                && mDisplayPolicy == POLICY_DOZE && !mUseNormalBrightnessForDoze) {
++            return getMode() != AUTO_BRIGHTNESS_MODE_DOZE;
++        }
+         return (mDisplayManagerFlags.isNormalBrightnessForDozeParameterEnabled(mContext)
+                 ? (!mUseNormalBrightnessForDoze && mDisplayPolicy == POLICY_DOZE)
+                         || Display.isDozeState(mDisplayState) : Display.isDozeState(mDisplayState))
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 96184458f..51e1a3ae1 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -1272,7 +1272,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 || mKeyCombinationManager.isPowerKeyIntercepted();
+         if (!mPowerKeyHandled) {
+             mResolvedLongPressOnPowerBehavior = getResolvedLongPressOnPowerBehavior();
+-            if (!interactive) {
++            if (!interactive && !CROWN_PRIVACY_POWER_KEY) {
+                 if ((event.getFlags() & KeyEvent.FLAG_LONG_PRESS) != 0) {
+                     wakeUpFromWakeKey(event);
+                 } else if (mSupportLongPressPowerWhenNonInteractive &&
+@@ -1300,7 +1300,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         if (!handled) {
+             if ((event.getFlags() & KeyEvent.FLAG_LONG_PRESS) == 0) {
+                 // See if we deferred screen wake because long press power for torch is enabled
+-                if (mResolvedLongPressOnPowerBehavior == LONG_PRESS_POWER_TORCH &&
++                if (!CROWN_PRIVACY_POWER_KEY &&
++                        mResolvedLongPressOnPowerBehavior == LONG_PRESS_POWER_TORCH &&
+                         (!isScreenOn() || isDozeMode())) {
+                     wakeUpFromWakeKey(event);
+                 }
+@@ -1348,6 +1349,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             powerMultiPressAction(eventTime, interactive, mTriplePressOnPowerBehavior);
+         } else if (count > 3 && count <= getMaxMultiPressPowerCount()) {
+             Slog.d(TAG, "No behavior defined for power press count " + count);
++        } else if (CROWN_PRIVACY_POWER_KEY && count == 1 && !interactive
++                && mSingleKeyGestureDetector.beganFromNonInteractive()) {
++            // Only a recognized short press may wake Crown from ambient display.
++            Slog.d(TAG, "CrownOS: short power press requesting wake");
++            wakeUpFromWakeKey(eventTime, KEYCODE_POWER, /* isDown= */ false);
+         } else if (count == 1 && shouldHandleShortPressPowerAction(interactive, eventTime)) {
+             switch (mShortPressOnPowerBehavior) {
+                 case SHORT_PRESS_POWER_NOTHING:
+@@ -2957,6 +2963,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     /**
+      * Rule for single power key gesture.
+      */
++    // CrownOS: Amazon's gating driver processes privacy on release after a 500 ms hold.
++    private static final boolean CROWN_PRIVACY_POWER_KEY =
++            "crown".equals(android.os.Build.DEVICE);
++    private static final long CROWN_PRIVACY_HOLD_MS = 500L;
++
+     private final class PowerKeyRule extends SingleKeyGestureDetector.SingleKeyRule {
+         PowerKeyRule() {
+             super(KEYCODE_POWER);
+@@ -2964,12 +2975,13 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         @Override
+         boolean supportLongPress() {
+-            return hasLongPressOnPowerBehavior();
++            // Keep recognition active so the detector consumes the release.
++            return CROWN_PRIVACY_POWER_KEY || hasLongPressOnPowerBehavior();
+         }
+ 
+         @Override
+         boolean supportVeryLongPress() {
+-            return hasVeryLongPressOnPowerBehavior();
++            return !CROWN_PRIVACY_POWER_KEY && hasVeryLongPressOnPowerBehavior();
+         }
+ 
+ 
+@@ -2988,6 +3000,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         @Override
+         long getLongPressTimeoutMs() {
++            if (CROWN_PRIVACY_POWER_KEY) {
++                return CROWN_PRIVACY_HOLD_MS;
++            }
+             if (getResolvedLongPressOnPowerBehavior() == LONG_PRESS_POWER_ASSISTANT) {
+                 return mLongPressOnPowerAssistantTimeoutMs;
+             } else {
+@@ -2997,6 +3012,10 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         @Override
+         void onLongPress(long eventTime) {
++            if (CROWN_PRIVACY_POWER_KEY) {
++                Slog.d(TAG, "CrownOS: power hold reserved for hardware privacy");
++                return;
++            }
+             if (mSingleKeyGestureDetector.beganFromNonInteractive()
+                     && !mSupportLongPressPowerWhenNonInteractive) {
+                 Slog.v(TAG, "Not support long press power when device is not interactive.");
+@@ -5696,8 +5715,12 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 R.bool.config_launchCameraOnCameraLensCoverToggle)) {
+             return;
+         }
++        // CrownOS: keep tracking both transitions even when auto-launch is off.
+         if (mCameraLensCoverState == CAMERA_LENS_COVERED &&
+-                lensCoverState == CAMERA_LENS_UNCOVERED) {
++                lensCoverState == CAMERA_LENS_UNCOVERED &&
++                (!"crown".equals(android.os.Build.DEVICE) ||
++                        android.os.SystemProperties.getBoolean(
++                                "persist.sys.camera.shutter_launch", false))) {
+             Intent intent;
+             final boolean keyguardActive = mKeyguardDelegate == null ? false :
+                     mKeyguardDelegate.isShowing();
+diff --git a/services/core/java/com/android/server/wm/DisplayRotation.java b/services/core/java/com/android/server/wm/DisplayRotation.java
+index 110bca9ff..5a3dc861a 100644
+--- a/services/core/java/com/android/server/wm/DisplayRotation.java
++++ b/services/core/java/com/android/server/wm/DisplayRotation.java
+@@ -1001,7 +1001,15 @@ public class DisplayRotation {
+                 Settings.System.ACCELEROMETER_ROTATION, 0, UserHandle.USER_CURRENT) == 0;
+     }
+ 
++    // Crown's built-in display is landscape at logical rotation zero.
++    private boolean isCrownLandscapeDisplay() {
++        return isDefaultDisplay && "crown".equals(android.os.Build.DEVICE);
++    }
++
+     boolean isFixedToUserRotation() {
++        if (isCrownLandscapeDisplay()) {
++            return true;
++        }
+         switch (mFixedToUserRotation) {
+             case IWindowManager.FIXED_TO_USER_ROTATION_DISABLED:
+                 return false;
+@@ -1245,6 +1253,9 @@ public class DisplayRotation {
+                 mUserRotationMode == WindowManagerPolicy.USER_ROTATION_LOCKED
+                         ? "USER_ROTATION_LOCKED" : "");
+ 
++        if (isCrownLandscapeDisplay()) {
++            return Surface.ROTATION_0;
++        }
+         if (isFixedToUserRotation()) {
+             return mUserRotation;
+         }
+@@ -1718,6 +1729,7 @@ public class DisplayRotation {
+         pw.print(" mDemoHdmiRotationLock=" + mDemoHdmiRotationLock);
+         pw.println(" mUndockedHdmiRotation=" + Surface.rotationToString(mUndockedHdmiRotation));
+         pw.println(prefix + "  mLidOpenRotation=" + Surface.rotationToString(mLidOpenRotation));
++        pw.println(prefix + "  mCrownLandscapeOnly=" + isCrownLandscapeDisplay());
+         pw.println(prefix + "  mFixedToUserRotation=" + isFixedToUserRotation());
+ 
+         if (mFoldController != null) {
+diff --git a/services/usb/java/com/android/server/usb/UsbDeviceManager.java b/services/usb/java/com/android/server/usb/UsbDeviceManager.java
+index 4bf9da3b0..3476a0a9c 100644
+--- a/services/usb/java/com/android/server/usb/UsbDeviceManager.java
++++ b/services/usb/java/com/android/server/usb/UsbDeviceManager.java
+@@ -1757,6 +1757,19 @@ public class UsbDeviceManager implements ActivityTaskManagerInternal.ScreenObser
+                 if (!mAdbNotificationShown) {
+                     Notification notification = AdbNotifications.createNotification(mContext,
+                             AdbTransportType.USB);
++                    // UnCrowned OS: keep the USB debugging indicator visible without a chime.
++                    if ("crown".equals(android.os.Build.DEVICE)) {
++                        final String channelId = "uncrowned_usb_debugging";
++                        final NotificationChannel channel = new NotificationChannel(channelId,
++                                mContext.getString(com.android.internal.R.string
++                                        .adb_active_notification_title),
++                                NotificationManager.IMPORTANCE_LOW);
++                        channel.setSound(null, null);
++                        channel.enableVibration(false);
++                        mNotificationManager.createNotificationChannel(channel);
++                        notification = Notification.Builder.recoverBuilder(mContext, notification)
++                                .setChannelId(channelId).build();
++                    }
+                     mAdbNotificationShown = true;
+                     mNotificationManager.notifyAsUser(null, id, notification, UserHandle.ALL);
+                 }

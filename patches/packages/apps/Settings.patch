@@ -1,0 +1,109 @@
+diff --git a/res/xml/connected_devices.xml b/res/xml/connected_devices.xml
+index 95aa877..c9b2653 100644
+--- a/res/xml/connected_devices.xml
++++ b/res/xml/connected_devices.xml
+@@ -98,6 +98,15 @@
+         settings:allowDividerAbove="true"
+         settings:controller="com.android.settings.connecteddevice.AdvancedConnectedDeviceController" />
+ 
++    <Preference
++        android:key="uncrowned_smart_controls"
++        android:title="Smart Controls"
++        android:summary="Bedroom lights, plugs and All Lights preferences">
++        <intent android:action="android.intent.action.MAIN"
++            android:targetPackage="com.android.systemui"
++            android:targetClass="com.android.systemui.controls.management.CrownManageDevicesActivity" />
++    </Preference>
++
+     <com.android.settingslib.widget.FooterPreference
+         android:key="discoverable_footer"
+         android:selectable="false"
+diff --git a/res/xml/display_settings.xml b/res/xml/display_settings.xml
+index 3cda6ea..41cdadd 100644
+--- a/res/xml/display_settings.xml
++++ b/res/xml/display_settings.xml
+@@ -46,6 +46,11 @@
+             android:title="@string/even_dimmer_display_title"
+             android:summary="@string/even_dimmer_display_summary"
+             settings:controller="com.android.settings.display.EvenDimmerPreferenceController"/>
++
++        <com.android.settings.display.CrownAodBrightnessPreference
++            android:key="uncrowned_aod_brightness"
++            android:title="AOD brightness"
++            android:persistent="false" />
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
+@@ -265,4 +270,12 @@
+             android:title="@string/display_vr_pref_title"
+             android:fragment="com.android.settings.display.VrDisplayPreferencePicker"/>
+     </PreferenceCategory>
++    <Preference
++        android:key="uncrowned_aod_weather"
++        android:title="AOD Weather"
++        android:summary="Forecast, units and appearance on the always-on display">
++        <intent android:action="android.intent.action.MAIN"
++            android:targetPackage="org.uncrowned.weather"
++            android:targetClass="org.uncrowned.weather.Setup" />
++    </Preference>
+ </PreferenceScreen>
+diff --git a/res/xml/firmware_version.xml b/res/xml/firmware_version.xml
+index 4eb25fd..dddbca3 100644
+--- a/res/xml/firmware_version.xml
++++ b/res/xml/firmware_version.xml
+@@ -21,6 +21,14 @@
+     android:title="@string/firmware_version"
+     settings:keywords="@string/keywords_android_version">
+ 
++    <com.android.settingslib.widget.LayoutPreference
++        android:key="uncrowned_firmware"
++        android:order="-2"
++        android:layout="@layout/uncrowned_identity"
++        android:selectable="false"
++        settings:searchable="false"
++        settings:controller="com.android.settings.deviceinfo.firmwareversion.UnCrownedIdentityPreferenceController"/>
++
+     <!-- Android version -->
+     <Preference
+         android:key="os_firmware_version"
+diff --git a/res/xml/my_device_info.xml b/res/xml/my_device_info.xml
+index 500cff5..e55920d 100644
+--- a/res/xml/my_device_info.xml
++++ b/res/xml/my_device_info.xml
+@@ -21,6 +21,14 @@
+     android:key="my_device_info_pref_screen"
+     android:title="@string/about_settings">
+ 
++    <com.android.settingslib.widget.LayoutPreference
++        android:key="uncrowned_about"
++        android:order="-2"
++        android:layout="@layout/uncrowned_identity"
++        android:selectable="false"
++        settings:searchable="false"
++        settings:controller="com.android.settings.deviceinfo.firmwareversion.UnCrownedIdentityPreferenceController"/>
++
+     <com.android.settingslib.widget.LayoutPreference
+         android:key="my_device_info_header"
+         android:order="-1"
+diff --git a/res/xml/top_level_settings.xml b/res/xml/top_level_settings.xml
+index 44fe7fc..f66d3d8 100644
+--- a/res/xml/top_level_settings.xml
++++ b/res/xml/top_level_settings.xml
+@@ -50,6 +50,17 @@
+         settings:highlightableMenuKey="@string/menu_key_connected_devices"
+         settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
+ 
++    <com.android.settings.widget.HomepagePreference
++        android:key="top_level_device_controls_crown"
++        android:icon="@drawable/ic_devices_other"
++        android:order="-139"
++        android:title="Device Controls"
++        android:summary="Favorites, layout and Smart Controls setup">
++        <intent android:action="android.intent.action.MAIN"
++            android:targetPackage="com.android.systemui"
++            android:targetClass="com.android.systemui.controls.management.CrownManageDevicesActivity" />
++    </com.android.settings.widget.HomepagePreference>
++
+     <com.android.settings.widget.HomepagePreference
+         android:fragment="com.android.settings.applications.AppDashboardFragment"
+         android:icon="@drawable/ic_apps"

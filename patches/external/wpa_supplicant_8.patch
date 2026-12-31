@@ -1,0 +1,14 @@
+diff --git a/src/rsn_supp/wpa_ie.c b/src/rsn_supp/wpa_ie.c
+index 515f1b0..095f411 100644
+--- a/src/rsn_supp/wpa_ie.c
++++ b/src/rsn_supp/wpa_ie.c
+@@ -116,7 +116,8 @@ u16 rsn_supp_capab(struct wpa_sm *sm)
+ {
+ 	u16 capab = 0;
+ 
+-	if (sm->wmm_enabled) {
++	/* CrownOS: Match MT76x8 association RSN capabilities for PSK. */
++	if (sm->wmm_enabled && sm->key_mgmt != WPA_KEY_MGMT_PSK) {
+ 		/* Advertise 16 PTKSA replay counters when using WMM */
+ 		capab |= RSN_NUM_REPLAY_COUNTERS_16 << 2;
+ 	}

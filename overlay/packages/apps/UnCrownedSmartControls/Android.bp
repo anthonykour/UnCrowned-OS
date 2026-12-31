@@ -1,0 +1,17 @@
+android_app {
+    name: "UnCrownedSmartControls",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    required: ["CrownRoom"],
+    product_specific: true,
+    optimize: { enabled: false },
+}
+
+android_app_import {
+    name: "CrownRoom",
+    apk: "CrownRoom.apk",
+    presigned: true,
+    preprocessed: true,
+    product_specific: true,
+    dex_preopt: { enabled: false },
+}

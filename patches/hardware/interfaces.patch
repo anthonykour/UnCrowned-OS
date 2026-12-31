@@ -1,0 +1,54 @@
+diff --git a/audio/common/all-versions/default/service/service.cpp b/audio/common/all-versions/default/service/service.cpp
+index 1557a95..7480693 100644
+--- a/audio/common/all-versions/default/service/service.cpp
++++ b/audio/common/all-versions/default/service/service.cpp
+@@ -77,7 +77,6 @@ int main(int /* argc */, char* /* argv */ []) {
+ 
+     if (::android::ProcessState::isVndservicemanagerEnabled()) {
+         ::android::ProcessState::initWithDriver("/dev/vndbinder");
+-        ::android::ProcessState::self()->startThreadPool();
+     }
+ 
+     ABinderProcess_setThreadPoolMaxThreadCount(1);
+diff --git a/audio/core/all-versions/default/StreamOut.cpp b/audio/core/all-versions/default/StreamOut.cpp
+index 09df4ed..6446003 100644
+--- a/audio/core/all-versions/default/StreamOut.cpp
++++ b/audio/core/all-versions/default/StreamOut.cpp
+@@ -638,6 +638,20 @@ Result StreamOut::doUpdateSourceMetadataV7(const SourceMetadata& sourceMetadata)
+ 
+ #if MAJOR_VERSION <= 6
+ Return<void> StreamOut::updateSourceMetadata(const SourceMetadata& sourceMetadata) {
++#if MAJOR_VERSION == 6
++    // CrownOS: this legacy Amazon stream may lack the metadata callback slot.
++    const auto* legacyModule = mDevice->device()->common.module;
++    if (legacyModule != nullptr && legacyModule->name != nullptr &&
++        strcmp(legacyModule->name, "Amazon audio HAL wrapper") == 0 &&
++        mDevice->version() == HARDWARE_DEVICE_API_VERSION(3, 0)) {
++        static const bool logged = [] {
++            ALOGI("CrownOS: skipping legacy Amazon output source metadata");
++            return true;
++        }();
++        (void)logged;
++        return Void();
++    }
++#endif
+     if (mStream->update_source_metadata == nullptr) {
+         return Void();  // not supported by the HAL
+     }
+@@ -729,6 +743,16 @@ Return<Result> StreamOut::setPlaybackRateParameters(const PlaybackRate& playback
+ }
+ 
+ Return<Result> StreamOut::setEventCallback(const sp<IStreamOutEventCallback>& callback) {
++    // CrownOS legacy Amazon callback guard
++#if MAJOR_VERSION == 6
++    const auto* legacyModule = mDevice->device()->common.module;
++    if (legacyModule != nullptr && legacyModule->name != nullptr &&
++        strcmp(legacyModule->name, "Amazon audio HAL wrapper") == 0 &&
++        mDevice->version() == HARDWARE_DEVICE_API_VERSION(3, 0)) {
++        ALOGW("CrownOS: Legacy Amazon HAL does not support event callbacks");
++        return Result::NOT_SUPPORTED;
++    }
++#endif
+     if (mStream->set_event_callback == nullptr) return Result::NOT_SUPPORTED;
+     int result = mStream->set_event_callback(mStream, StreamOut::asyncEventCallback, this);
+     if (result == 0) {
