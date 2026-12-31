@@ -41,13 +41,11 @@ From the Android source root, run `mkdir -p .repo` and copy the matching pinned 
 
 Resume with `m -j8 systemimage bootimage` in the same lunch environment. Keep the existing output directory.
 
-## Do I need separate APKs?
+## Optional customizations
 
-No separate app downloads are needed beyond the Beta 2 ZIP. The ROM build compiles [CrownWeather](overlay/packages/apps/CrownWeather) and [Smart Controls](overlay/packages/apps/UnCrownedSmartControls) from source. Preparation extracts the presigned CrownRoom APK from Beta 2.
+If you prefer not to use CrownWeather, Smart Controls or CrownRoom, you can disable or remove those apps for your user profile after installing the ROM. Removing CrownWeather stops weather updates on the always-on display. Removing CrownRoom may affect Smart Controls.
 
-To build just the app modules after preparation and lunch, run `m CrownWeather UnCrownedSmartControls`. Look under `out/target/product/crown/system/product/app/` for the individual packages.
-
-Neither app declares a launcher entry. CrownWeather supplies weather data to the customized always-on display. Its cache requires the caller to hold `android.permission.DEVICE_POWER`. The display and brightness changes live in Settings and SystemUI. Smart Controls exposes an Android controls provider and its build rule requires CrownRoom. Sideloading the two APKs alone does not install those integrations. Community builds use development signatures, so do not use these APKs as updates for release-signed packages.
+The always-on display is built into Settings and SystemUI. You can turn it off in Settings without removing either system component.
 
 ## Contents and differences from the release
 
