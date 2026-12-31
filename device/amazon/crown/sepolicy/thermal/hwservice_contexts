@@ -1,0 +1,4 @@
+
+
+fireos.hardware.amazonthermal::IAmazonThermal    u:object_r:crown_amazonthermal_hwservice:s0
+vendor.mediatek.hardware.camera.ccap::ICCAPControl    u:object_r:crown_ccap_hwservice:s0

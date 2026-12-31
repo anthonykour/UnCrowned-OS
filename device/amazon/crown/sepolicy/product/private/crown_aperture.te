@@ -1,0 +1,14 @@
+# UnCrowned OS Alpha 28 Test 10
+# Preserve standard Android application sandbox attributes
+
+typeattribute crown_aperture coredomain;
+
+app_domain(crown_aperture)
+untrusted_app_domain(crown_aperture)
+net_domain(crown_aperture)
+bluetooth_domain(crown_aperture)
+
+allow crown_aperture sdk_sandbox_data_file:fd use;
+allow crown_aperture sdk_sandbox_data_file:file write;
+
+neverallow crown_aperture sdk_sandbox_data_file:file { open create };

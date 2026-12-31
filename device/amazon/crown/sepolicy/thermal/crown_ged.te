@@ -1,0 +1,31 @@
+
+type crown_proc_ged, fs_type, proc_type;
+allow hal_graphics_allocator_default crown_proc_ged:file { open read getattr ioctl };
+allow hal_graphics_composer_default crown_proc_ged:file { open read getattr ioctl };
+allow surfaceflinger crown_proc_ged:file { open read getattr ioctl };
+allowxperm hal_graphics_allocator_default crown_proc_ged:file ioctl { 0x6764 };
+allowxperm hal_graphics_composer_default crown_proc_ged:file ioctl { 0x6700 0x6764 0x6765 0x6766 0x6769 };
+allowxperm surfaceflinger crown_proc_ged:file ioctl { 0x6700 0x6764 0x6765 0x6766 };
+allow system_server crown_proc_ged:file { open read getattr ioctl };
+allowxperm system_server crown_proc_ged:file ioctl { 0x6765 };
+
+# UnCrowned OS Alpha 29 Test 11
+# MediaTek video playback graphics metadata
+allow mediacodec crown_proc_ged:file {
+    open
+    read
+    getattr
+    ioctl
+};
+
+allowxperm mediacodec crown_proc_ged:file ioctl {
+    0x6765
+    0x6766
+};
+
+# UnCrowned OS Alpha 29 Test 33
+# Launcher3 (priv_app) and SystemUI (platform_app) GED ioctl 0x6765
+allow priv_app crown_proc_ged:file { open read getattr ioctl };
+allowxperm priv_app crown_proc_ged:file ioctl { 0x6765 };
+allow platform_app crown_proc_ged:file { open read getattr ioctl };
+allowxperm platform_app crown_proc_ged:file ioctl { 0x6765 };

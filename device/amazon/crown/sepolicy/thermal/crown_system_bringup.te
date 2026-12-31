@@ -1,0 +1,69 @@
+# UnCrowned OS Alpha 29 Test 34
+# System bring-up, HAL sysfs/debugfs/data access, and boot-time rules
+# observed after enabling kernel audit logging (test-33).
+
+# Custom sysfs/debugfs/data types
+type crown_sysfs_dynamic_boost, fs_type, sysfs_type;
+type crown_sysfs_alsps, fs_type, sysfs_type;
+type crown_sysfs_mmc_queue, fs_type, sysfs_type;
+type crown_debugfs_gpu_memory, fs_type, debugfs_type;
+type crown_debugfs_ion, fs_type, debugfs_type;
+type crown_thermal_data_file, file_type, data_file_type;
+type crown_nvram_data_file, file_type, data_file_type;
+type crown_mediadrm_data_file, file_type, data_file_type;
+
+# Thermal HAL (fixes ThermalHalWrapper cooling device read errors)
+allow hal_thermal_default sysfs_thermal:dir { search open read getattr };
+allow hal_thermal_default sysfs_thermal:file { open read getattr };
+
+# Health HAL (dummy AC/battery power supply)
+allow hal_health_default sysfs_batteryinfo:dir search;
+allow hal_health_default sysfs_batteryinfo:file { open read getattr };
+
+# Power HAL (MediaTek dynamic boost)
+allow hal_power_default crown_sysfs_dynamic_boost:file { open write getattr };
+
+# Sensors HAL (m_alsps_misc)
+allow hal_sensors_default crown_sysfs_alsps:dir search;
+allow hal_sensors_default crown_sysfs_alsps:file { open read write getattr };
+
+# Memtrack HAL (Mali GPU memory and ION debugfs)
+allow hal_memtrack_default crown_debugfs_gpu_memory:file { open read getattr };
+allow hal_memtrack_default crown_debugfs_ion:file { open read getattr };
+
+# DRM HAL
+vndbinder_use(hal_drm_default)
+allow hal_drm_default crown_mediadrm_data_file:dir { search getattr };
+allow hal_drm_default crown_mediadrm_data_file:file { open read write getattr };
+
+# Camera HAL extra boot-time accesses
+type crown_sysfs_boot_mode, fs_type, sysfs_type;
+allow hal_camera_default crown_sysfs_boot_mode:file { open read getattr };
+allow hal_camera_default kmsg_device:chr_file getattr;
+allow hal_camera_default crown_nvram_data_file:dir { search open read write add_name getattr };
+allow hal_camera_default crown_nvram_data_file:file { open read write create getattr setattr };
+get_prop(hal_camera_default, vendor_crown_nvram_init_prop)
+vndbinder_use(hal_camera_default)
+
+# system_server
+get_prop(system_server, build_bootimage_prop)
+
+# init / vendor_init / toolbox / fsck boot-time rules
+allow init crown_backlight:file setattr;
+allow init self:capability sys_module;
+allow init ram_device:blk_file write;
+allow init crown_sysfs_mmc_queue:file { open write getattr };
+allow init sysfs_thermal:dir search;
+allow init sysfs_thermal:file { open read write getattr };
+allow init crown_thermal_data_file:dir search;
+allow init crown_thermal_data_file:file { open read write lock getattr };
+allow init vendor_file:system module_load;
+
+allow vendor_init proc:file write;
+allow vendor_init crown_nvram_data_file:dir { search write add_name create };
+allow vendor_init crown_nvram_data_file:file { open read write create setattr getattr };
+get_prop(vendor_init, system_prop)
+
+allow toolbox self:capability fsetid;
+allow toolbox ram_device:blk_file { getattr ioctl open read write };
+allowxperm toolbox ram_device:blk_file ioctl { 0x1272 };

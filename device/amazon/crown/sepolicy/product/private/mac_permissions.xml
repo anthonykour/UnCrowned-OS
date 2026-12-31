@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy>
+    <signer signature="@CROWN_APERTURE">
+        <package name="org.lineageos.aperture">
+            <seinfo value="crown_aperture" />
+        </package>
+    </signer>
+</policy>

@@ -1,0 +1,8 @@
+type crown_kisd, domain;
+type crown_kisd_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_kisd)
+
+# UnCrowned OS Alpha 29 Test 34
+type crown_kb_block_device, dev_type;
+allow crown_kisd block_device:dir search;
+allow crown_kisd crown_kb_block_device:blk_file { getattr open read write };

@@ -1,0 +1,4 @@
+# UnCrowned OS Alpha 29 Test 15
+# MediaTek hardware composer video playback mode
+
+set_prop(hal_graphics_composer_default, vendor_crown_hwc_video_prop)

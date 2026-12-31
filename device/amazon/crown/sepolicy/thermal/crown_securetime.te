@@ -1,0 +1,8 @@
+type crown_securetime, domain;
+type crown_securetime_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_securetime)
+
+# UnCrowned OS Alpha 29 Test 34
+type crown_securetime_data_file, file_type, data_file_type;
+allow crown_securetime crown_securetime_data_file:dir search;
+allow crown_securetime crown_securetime_data_file:file { getattr open read write };

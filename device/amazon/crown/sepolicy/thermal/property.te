@@ -1,0 +1,12 @@
+# UnCrowned OS Alpha 29 Test 15
+# MediaTek hardware composer video mode property
+
+vendor_internal_prop(vendor_crown_hwc_video_prop)
+vendor_internal_prop(vendor_crown_hwc_pid_prop)
+vendor_internal_prop(vendor_crown_rpmb_prop)
+vendor_internal_prop(vendor_crown_mtk_sec_prop)
+vendor_internal_prop(vendor_crown_mtk_bt_prop)
+vendor_internal_prop(vendor_crown_hwc_latch_prop)
+vendor_internal_prop(vendor_crown_modules_ready_prop)
+vendor_internal_prop(vendor_crown_conn_macs_prop)
+vendor_internal_prop(vendor_crown_nvram_init_prop)

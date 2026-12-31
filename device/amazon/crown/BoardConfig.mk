@@ -1,0 +1,58 @@
+#
+# SPDX-FileCopyrightText: 2025 The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+DEVICE_PATH := device/amazon/crown
+
+# BLuetooth
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth
+
+# Bootloader
+TARGET_BOOTLOADER_BOARD_NAME := crown
+
+# HIDL
+DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest_crown.xml
+
+# Kernel
+TARGET_KERNEL_CONFIG := crown_defconfig
+
+# Partitions
+BOARD_FLASH_BLOCK_SIZE := 131072
+BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
+BOARD_CACHEIMAGE_PARTITION_SIZE := 268434432
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3253731328
+
+# Properties
+TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+
+# Sensors
+BOARD_LIGHT_SENSOR_SUPPORT := true
+
+# Wi-Fi
+BOARD_WLAN_DEVICE := MediaTek
+BOARD_MEDIATEK_COMBO_CHIP := mt76xx
+BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_mtk
+BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_mtk
+WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
+
+# Inherit from mt8163-common
+include device/amazon/mt8163-common/BoardConfigCommon.mk
+
+# Inherit the proprietary files
+include vendor/amazon/crown/BoardConfigVendor.mk
+
+# CrownOS legacy Amazon proprietary libraries
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+
+# CrownOS Alpha 07 - Thermal HAL SELinux policy
+BOARD_VENDOR_SEPOLICY_DIRS += device/amazon/crown/sepolicy/thermal
+
+# UnCrowned OS Alpha 18 - Sapphire
+# Use the platform boot animation for source builds.
+
+# UnCrowned Alpha 28 Test 10 - Aperture policy
+PRODUCT_PUBLIC_SEPOLICY_DIRS += device/amazon/crown/sepolicy/product/public
+PRODUCT_PRIVATE_SEPOLICY_DIRS += device/amazon/crown/sepolicy/product/private

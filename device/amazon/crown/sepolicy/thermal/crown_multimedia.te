@@ -1,0 +1,15 @@
+# UnCrowned OS Alpha 28 Test 12
+# MediaTek multimedia hardware
+
+# MediaTek M4U configuration interface
+type crown_proc_m4u, fs_type, proc_type;
+
+# Camera HAL memory port configuration
+allow hal_camera_default crown_proc_m4u:file { open read getattr ioctl };
+allowxperm hal_camera_default crown_proc_m4u:file ioctl { 0x670b };
+
+# MediaCodec SMI access
+allow mediacodec crown_smi_device:chr_file { open read getattr };
+
+# UnCrowned OS Alpha 29 Test 34
+set_prop(mediacodec, vendor_crown_mtk_sec_prop)

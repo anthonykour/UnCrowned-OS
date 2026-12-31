@@ -1,0 +1,11 @@
+# UnCrowned OS Alpha 29 Test 26
+# MediaTek hardware codec capability detection
+
+type crown_sysfs_devinfo, fs_type, sysfs_type;
+
+# Read-only access to MediaTek device information
+allow mediacodec crown_sysfs_devinfo:file {
+    open
+    read
+    getattr
+};

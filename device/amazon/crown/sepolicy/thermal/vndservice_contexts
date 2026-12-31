@@ -1,0 +1,5 @@
+
+
+audiosignalprocessor    u:object_r:crown_audiosignalprocessor_service:s0
+
+android.hardware.graphics.allocator.IAllocator/default    u:object_r:crown_allocator_vndservice:s0

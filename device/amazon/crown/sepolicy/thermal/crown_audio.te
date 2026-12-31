@@ -1,0 +1,11 @@
+
+
+type crown_audiosignalprocessor_service, vndservice_manager_type;
+add_service(hal_audio_default, crown_audiosignalprocessor_service)
+
+# UnCrowned OS Alpha 29 Test 34
+allow hal_audio_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+allow hal_audio_default sysfs_switch:dir search;
+allow hal_audio_default sysfs_switch:file { open read getattr };
+allow hal_audio_default crown_proc_idme:dir search;
+allow hal_audio_default crown_proc_idme:file { open read getattr };

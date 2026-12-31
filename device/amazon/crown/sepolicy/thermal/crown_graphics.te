@@ -1,0 +1,13 @@
+
+
+type crown_allocator_vndservice, vndservice_manager_type;
+allow hal_graphics_composer_default crown_allocator_vndservice:service_manager find;
+allow mediacodec crown_allocator_vndservice:service_manager find;
+type crown_display_device, dev_type;
+allow hal_graphics_composer_default crown_display_device:chr_file rw_file_perms;
+
+# UnCrowned OS Alpha 29 Test 34
+allow hal_graphics_composer_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+vndbinder_use(hal_graphics_composer_default)
+set_prop(hal_graphics_composer_default, vendor_crown_hwc_pid_prop)
+set_prop(hal_graphics_composer_default, vendor_crown_hwc_latch_prop)

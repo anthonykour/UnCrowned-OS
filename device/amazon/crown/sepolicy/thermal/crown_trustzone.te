@@ -1,0 +1,24 @@
+# UnCrowned OS Alpha 28 Test 08
+# MediaTek TrustZone device
+type crown_trustzone_device, dev_type;
+
+# crown_securetime
+allow crown_securetime crown_trustzone_device:chr_file { open read write getattr ioctl };
+allowxperm crown_securetime crown_trustzone_device:chr_file ioctl { 0x5401 0x5402 0x5403 0x5407 };
+
+# crown_kisd
+allow crown_kisd crown_trustzone_device:chr_file { open read write getattr ioctl };
+allowxperm crown_kisd crown_trustzone_device:chr_file ioctl { 0x5401 0x5402 0x5403 0x5405 0x5406 0x5407 };
+
+# crown_rpmb
+allow crown_rpmb crown_trustzone_device:chr_file { open read write getattr ioctl };
+allowxperm crown_rpmb crown_trustzone_device:chr_file ioctl { 0x5401 0x5402 0x5403 0x5404 0x5405 0x5406 0x5407 };
+
+# hal_drm_default
+allow hal_drm_default crown_trustzone_device:chr_file { open read write getattr ioctl };
+allowxperm hal_drm_default crown_trustzone_device:chr_file ioctl { 0x5401 0x5402 0x5403 0x5405 0x5406 0x5407 };
+
+# mediacodec
+allow mediacodec crown_trustzone_device:chr_file { open read write getattr ioctl };
+allowxperm mediacodec crown_trustzone_device:chr_file ioctl { 0x5407 };
+

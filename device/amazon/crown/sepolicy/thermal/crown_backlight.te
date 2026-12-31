@@ -1,0 +1,5 @@
+
+type crown_backlight, fs_type, sysfs_type;
+type crown_backlight_max, fs_type, sysfs_type;
+allow hal_light_default crown_backlight:file { open read write getattr };
+allow hal_light_default crown_backlight_max:file { open read getattr };

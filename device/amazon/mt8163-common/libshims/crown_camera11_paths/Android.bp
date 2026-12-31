@@ -1,0 +1,13 @@
+cc_library_shared {
+    name: "libcrown_camera11_paths",
+    vendor: true,
+    compile_multilib: "32",
+    srcs: ["libcamsensormeta_shim.cpp", "LegacyMap.cpp", "LegacyPaths.cpp"],
+    whole_static_libs: ["android.hardware.sensors@1.0-convert"],
+    shared_libs: [
+        "libdl", "libutils", "liblog", "libcutils", "libhardware",
+        "libbase", "libhidlbase", "android.hardware.sensors@1.0",
+    ],
+    ldflags: ["-Wl,-z,global"],
+    cflags: ["-Wno-deprecated-declarations"],
+}

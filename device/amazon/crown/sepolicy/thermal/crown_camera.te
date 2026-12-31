@@ -1,0 +1,8 @@
+type crown_ccap_hwservice, hwservice_manager_type;
+add_hwservice(hal_camera_default, crown_ccap_hwservice)
+
+# Legacy MediaTek camera graphics allocator access
+hal_client_domain(hal_camera_default, hal_graphics_allocator)
+
+# Camera HAL real-time scheduling (camerahalserver.crown.rc requests SYS_NICE)
+allow hal_camera_default self:capability sys_nice;

@@ -1,0 +1,15 @@
+# UnCrowned OS Alpha 29 Test 29
+# MediaTek MDP command queue access for SurfaceFlinger
+
+allow surfaceflinger crown_cmdq_device:chr_file {
+    open
+    read
+    ioctl
+};
+
+# CMDQ_IOCTL_ASYNC_EXEC
+# CMDQ_IOCTL_ASYNC_WAIT
+allowxperm surfaceflinger crown_cmdq_device:chr_file ioctl {
+    0x7814
+    0x7815
+};

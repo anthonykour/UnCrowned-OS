@@ -1,0 +1,10 @@
+# UnCrowned OS Alpha 29 Test 15
+vendor.hwc.video_mode u:object_r:vendor_crown_hwc_video_prop:s0 exact bool
+vendor.debug.sf.hwc_pid u:object_r:vendor_crown_hwc_pid_prop:s0 exact string
+vendor.rpmb.ready u:object_r:vendor_crown_rpmb_prop:s0 exact string
+vendor.mtk_sec_enable u:object_r:vendor_crown_mtk_sec_prop:s0 exact string
+vendor.sys.mtkbtdriver u:object_r:vendor_crown_mtk_bt_prop:s0 exact string
+vendor.debug.sf.latch_unsignaled u:object_r:vendor_crown_hwc_latch_prop:s0 exact string
+vendor.all.modules.ready u:object_r:vendor_crown_modules_ready_prop:s0 exact string
+vendor.conn_macs.ready u:object_r:vendor_crown_conn_macs_prop:s0 exact string
+vendor.nvram_init u:object_r:vendor_crown_nvram_init_prop:s0 exact string

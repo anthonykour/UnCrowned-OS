@@ -1,0 +1,11 @@
+type crown_amazonthermal, domain;
+type crown_amazonthermal_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_amazonthermal)
+
+type crown_amazonthermal_hwservice, hwservice_manager_type;
+hwbinder_use(crown_amazonthermal)
+add_hwservice(crown_amazonthermal, crown_amazonthermal_hwservice)
+
+# UnCrowned OS Alpha 29 Test 34
+allow crown_amazonthermal self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+get_prop(crown_amazonthermal, hwservicemanager_prop)

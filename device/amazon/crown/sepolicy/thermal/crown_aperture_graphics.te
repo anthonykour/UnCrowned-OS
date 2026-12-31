@@ -1,0 +1,3 @@
+# MediaTek GED metadata query observed in Aperture
+allow crown_aperture crown_proc_ged:file { open read getattr ioctl };
+allowxperm crown_aperture crown_proc_ged:file ioctl { 0x6765 };

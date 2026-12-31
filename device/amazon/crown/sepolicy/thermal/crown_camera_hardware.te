@@ -1,0 +1,55 @@
+# UnCrowned OS Alpha 28 Test 11
+# MediaTek MT8163 camera hardware
+
+type crown_camera_isp_device, dev_type;
+type crown_camera_pipe_device, dev_type;
+type crown_camera_sensor_device, dev_type;
+type crown_smi_device, dev_type;
+type crown_devmap_device, dev_type;
+type crown_cmdq_device, dev_type;
+
+# Camera ISP
+allow hal_camera_default crown_camera_isp_device:chr_file { open read write getattr map ioctl };
+allowxperm hal_camera_default crown_camera_isp_device:chr_file ioctl {
+    0x6b00 0x6b02 0x6b0b 0x6b0c
+    0x6b0e 0x6b11 0x6b13 0x6b14
+    0x6b1a 0x6b1e 0x6b21 0x6b22
+    0x6b23
+};
+
+# Image sensor
+allow hal_camera_default crown_camera_sensor_device:chr_file { open read write getattr ioctl };
+allowxperm hal_camera_default crown_camera_sensor_device:chr_file ioctl {
+    0x6900 0x6905 0x690f 0x6914 0x6919 0x691e
+    0x6923 0x6928 0x693c 0x6941 0x6946 0x6950
+};
+
+# Camera pipeline manager
+allow hal_camera_default crown_camera_pipe_device:chr_file { open read getattr };
+
+# MediaTek System Memory Interface
+allow hal_camera_default crown_smi_device:chr_file { open read getattr ioctl };
+allowxperm hal_camera_default crown_smi_device:chr_file ioctl {
+    0x4f18 0x4f1c 0x4f1d 0x4f58
+};
+
+# MediaTek device map
+allow hal_camera_default crown_devmap_device:chr_file { open read getattr ioctl };
+allowxperm hal_camera_default crown_devmap_device:chr_file ioctl {
+    0x6401
+};
+
+# MediaTek hardware command queue
+allow hal_camera_default crown_cmdq_device:chr_file { open read getattr ioctl };
+allowxperm hal_camera_default crown_cmdq_device:chr_file ioctl {
+    0x7814 0x7815
+};
+
+# Preserve existing graphics composer access after CMDQ relabeling
+allow hal_graphics_composer_default crown_cmdq_device:chr_file rw_file_perms;
+
+# MediaTek Graphics Extension Driver
+allow hal_camera_default crown_proc_ged:file { open read getattr ioctl };
+allowxperm hal_camera_default crown_proc_ged:file ioctl {
+    0x6765 0x6766
+};

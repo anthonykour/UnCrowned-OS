@@ -1,0 +1,70 @@
+# UnCrowned OS Alpha 29 Test 35
+# Domain transitions for legacy vendor init scripts and daemons so they run
+# cleanly under boot-time SELinux Enforcing without init execute_no_trans.
+
+type crown_proc_idme, fs_type, proc_type;
+
+# 1. vendor.insmod_sh (/vendor/bin/init.insmod.sh)
+type crown_insmod, domain;
+type crown_insmod_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_insmod)
+
+allow crown_insmod vendor_shell_exec:file rx_file_perms;
+allow crown_insmod vendor_toolbox_exec:file rx_file_perms;
+allow crown_insmod vendor_file:file { open read getattr execute map };
+allow crown_insmod vendor_file:system module_load;
+allow crown_insmod self:capability sys_module;
+allow crown_insmod vendor_configs_file:file r_file_perms;
+allow crown_insmod crown_proc_idme:dir search;
+allow crown_insmod crown_proc_idme:file { open read getattr };
+set_prop(crown_insmod, vendor_crown_modules_ready_prop)
+
+# 2. vendor.amazon_init (/vendor/bin/amazon_init)
+type crown_amazon_init, domain;
+type crown_amazon_init_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_amazon_init)
+
+allow crown_amazon_init block_device:dir { search write add_name remove_name };
+allow crown_amazon_init block_device:blk_file getattr;
+allow crown_amazon_init block_device:lnk_file { read getattr create unlink };
+allow crown_amazon_init crown_proc_idme:dir search;
+allow crown_amazon_init crown_proc_idme:file { open read getattr };
+allow crown_amazon_init crown_bt_data_file:dir { search write add_name getattr };
+allow crown_amazon_init crown_bt_data_file:file { create open read write getattr };
+allow crown_amazon_init proc:file { open read getattr };
+set_prop(crown_amazon_init, vendor_crown_conn_macs_prop)
+
+# 3. nvram_daemon (/vendor/bin/nvram_daemon)
+type crown_nvram_daemon, domain;
+type crown_nvram_daemon_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_nvram_daemon)
+
+allow crown_nvram_daemon self:capability fsetid;
+allow crown_nvram_daemon crown_nvram_data_file:dir { search open read write add_name create getattr setattr };
+allow crown_nvram_daemon crown_nvram_data_file:file { open read write create getattr setattr };
+allow crown_nvram_daemon kmsg_device:chr_file { getattr open write };
+allow crown_nvram_daemon rootfs:dir { open read };
+allow crown_nvram_daemon vendor_shell_exec:file rx_file_perms;
+allow crown_nvram_daemon vendor_toolbox_exec:file rx_file_perms;
+allow crown_nvram_daemon property_socket:sock_file write;
+allow crown_nvram_daemon init:unix_stream_socket connectto;
+set_prop(crown_nvram_daemon, vendor_crown_nvram_init_prop)
+
+# 4. vendor.thermal_policy (/vendor/bin/thermal_policy)
+type crown_thermal_policy, domain;
+type crown_thermal_policy_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_thermal_policy)
+
+allow crown_thermal_policy sysfs_thermal:dir { search open read getattr };
+allow crown_thermal_policy sysfs_thermal:file { open read write getattr };
+
+# 5. thermal_manager (/vendor/bin/thermal_manager)
+type crown_thermal_manager, domain;
+type crown_thermal_manager_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_thermal_manager)
+
+allow crown_thermal_manager sysfs_thermal:dir { search open read getattr };
+allow crown_thermal_manager sysfs_thermal:file { open read write getattr };
+allow crown_thermal_manager crown_thermal_data_file:dir { search write add_name create getattr };
+allow crown_thermal_manager crown_thermal_data_file:file { open read write lock create getattr setattr };
+allow crown_thermal_manager vendor_file:file { open read getattr execute map };

@@ -1,0 +1,14 @@
+type crown_rpmb, domain;
+type crown_rpmb_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_rpmb)
+
+# UnCrowned OS Alpha 29 Test 34
+type crown_rpmb_block_device, dev_type;
+type crown_sysfs_mmc_cid, fs_type, sysfs_type;
+
+allow crown_rpmb self:capability { setuid };
+allow crown_rpmb block_device:dir search;
+allow crown_rpmb crown_rpmb_block_device:blk_file { getattr open read write ioctl };
+allowxperm crown_rpmb crown_rpmb_block_device:blk_file ioctl { 0xb301 };
+allow crown_rpmb crown_sysfs_mmc_cid:file { open read getattr };
+set_prop(crown_rpmb, vendor_crown_rpmb_prop)

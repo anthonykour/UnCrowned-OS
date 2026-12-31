@@ -1,0 +1,7 @@
+type crown_suspend, domain;
+type crown_suspend_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(crown_suspend)
+
+binder_use(crown_suspend)
+allow crown_suspend hal_system_suspend_service:service_manager find;
+binder_call(crown_suspend, system_suspend_server)

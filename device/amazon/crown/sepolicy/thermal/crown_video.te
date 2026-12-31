@@ -1,0 +1,61 @@
+# UnCrowned OS Alpha 28 Test 13
+# MediaTek hardware video encoding
+
+type crown_vcodec_device, dev_type;
+
+# Hardware video codec
+allow mediacodec crown_vcodec_device:chr_file {
+    open
+    read
+    write
+    getattr
+    map
+    ioctl
+};
+
+allowxperm mediacodec crown_vcodec_device:chr_file ioctl {
+    0x4d0b
+    0x4d0d
+    0x4d15
+    0x4d16
+    0x4d17
+    0x4d18
+    0x4d27
+    0x4d28
+    0x4d33
+};
+
+# MediaTek bandwidth controller
+# Basic SMI access already declared in crown_multimedia.te
+allow mediacodec crown_smi_device:chr_file ioctl;
+
+allowxperm mediacodec crown_smi_device:chr_file ioctl {
+    0x4f18
+    0x4f1c
+    0x4f1d
+};
+
+# MediaTek multimedia memory management
+allow mediacodec crown_proc_m4u:file {
+    open
+    read
+    getattr
+    ioctl
+};
+
+allowxperm mediacodec crown_proc_m4u:file ioctl {
+    0x671a
+};
+
+# MediaTek command queue
+allow mediacodec crown_cmdq_device:chr_file {
+    open
+    read
+    getattr
+    ioctl
+};
+
+allowxperm mediacodec crown_cmdq_device:chr_file ioctl {
+    0x7814
+    0x7815
+};

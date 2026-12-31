@@ -1,0 +1,7 @@
+# UnCrowned OS Alpha 29 Test 33
+# Bluetooth address file access for MT76xx HAL
+type crown_bt_data_file, file_type, data_file_type;
+
+allow hal_bluetooth_default crown_bt_data_file:dir search;
+allow hal_bluetooth_default crown_bt_data_file:file { open read getattr };
+set_prop(hal_bluetooth_default, vendor_crown_mtk_bt_prop)
