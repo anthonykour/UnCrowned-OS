@@ -4,9 +4,9 @@ This branch targets Android 15 / LineageOS 22.2 on `crown`. The build uses devel
 
 ## Validation status
 
-The pinned projects were materialized from local Git objects in an empty directory. All 11 project patches applied. The Beta 2 release ZIP, raw image and seven extracted inputs passed SHA-256 checks. Android selected `lineage_crown-bp1a-userdebug`. CrownWeather and UnCrownedSmartControls compiled and were packaged separately against API 35.
+The pinned projects were materialized from local Git objects in an empty directory. All 11 project patches applied. The Beta 2 release ZIP, raw image and eight extracted inputs passed SHA-256 checks. The first Ninja run identified a missing VNDK 28 libui.so. Preparation now extracts it from system/vendor/lib/libui-v28.so in Beta 2. A Ninja dry run passed after that correction. Android selected `lineage_crown-bp1a-userdebug`. CrownWeather and UnCrownedSmartControls compiled and were packaged separately against API 35.
 
-**A clean ROM build remains unverified.** The test host denied Soong's Unix logging socket before image compilation. Network sync, system and boot images, flashing and device functionality still need validation.
+**A clean ROM build remains unverified.** Network sync, system and boot images, flashing and device functionality still need validation.
 
 ## Build in an empty Linux workspace
 

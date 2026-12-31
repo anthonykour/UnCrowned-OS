@@ -38,5 +38,7 @@ mt8163-common bin/hw/camerahalserver
 mt8163-common etc/init/fireos.hardware.amazonthermal@1.0-service.rc
 mt8163-common lib/libfeatureiodrv.so
 FILES
+mkdir -p prebuilts/vndk/v28/arm64/arch-arm-armv8-a/shared/vndk-core
+extract vendor/lib/libui-v28.so prebuilts/vndk/v28/arm64/arch-arm-armv8-a/shared/vndk-core/libui.so
 extract product/app/CrownRoom/CrownRoom.apk packages/apps/UnCrownedSmartControls/CrownRoom.apk
 sha256sum -c "$base/inputs.sha256"

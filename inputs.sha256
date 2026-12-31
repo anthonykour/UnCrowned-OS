@@ -5,3 +5,4 @@ b27482cbcc1b8dced8de136f0e007d5b8f8c0d678b701bad9a20f6c758700872  vendor/amazon/
 ce89ce9e9f3a91da98757f733666fccbb20ccdc37629946ed4e40f70c5bdc074  vendor/amazon/mt8163-common/proprietary/vendor/etc/init/fireos.hardware.amazonthermal@1.0-service.rc
 8a3bff7efc4d608933b2253702e9ca106f001c37c1635398afeb04fb1220d81f  vendor/amazon/mt8163-common/proprietary/vendor/lib/libfeatureiodrv.so
 14735e40c6c7069aab2a8e8ce6445ecd3ff17c6705b9ff8d9af88ccf34139b49  packages/apps/UnCrownedSmartControls/CrownRoom.apk
+7f12f5e82d35ee2a3b64c791fabe574ee9b9364c6902ea49fd6063a22c5adfa8  prebuilts/vndk/v28/arm64/arch-arm-armv8-a/shared/vndk-core/libui.so
